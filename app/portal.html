@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Screening room</title>
+<style>body{background:#13241e;color:#fafbf5;max-width:940px;margin:5vh auto;padding:0 5%;font:16px/1.6 system-ui}video{background:black;width:100%;max-height:54vh;border-radius:16px}button,a,input,select{border:none;padding:12px 15px;margin:4px;border-radius:9px;font:inherit;max-width:90%}button,a{background:#dafa79;color:#173222;cursor:pointer}small{color:#dafa79}p{overflow-wrap:anywhere}</style>
+<small id=role></small><h1 id=title></h1><select id=shape></select><video id=v controls></video>
+<input id=author placeholder="Your name"><input id=comment placeholder="Feedback at playhead"><button id=send>Comment</button><button hidden id=approve>Approve version</button>
+<p id=status></p><a hidden id=download download>Delivery ZIP</a><section id=notes></section>
+<script>
+const $=id=>document.getElementById(id),base=location.pathname+'/',v=$('v')
+async function load(){
+let r=await fetch(base+'info');if(!r.ok)return $('status').textContent='Link expired or revoked'
+let x=await r.json();$('title').textContent=x.name;$('role').textContent=x.role.toUpperCase()+' / SCREENING ROOM'
+if(!v.src){for(let s of x.shapes)$('shape').add(new Option(s,s));$('shape').onchange=()=>v.src=base+'file/'+$('shape').value+'.mp4';$('shape').onchange()}
+$('status').textContent=x.approval?'Approved by '+x.approval:'Review in progress'
+$('approve').hidden=x.role!=='client'||!!x.approval
+$('download').hidden=!x.released;$('download').href=base+'file/delivery.zip'
+$('notes').replaceChildren(...x.comments.map(n=>{let el=document.createElement('p');el.textContent=n.time+'s · '+n.text;el.onclick=()=>v.currentTime=n.time;return el}))
+}
+async function post(approve){if(approve&&!confirm('Approve this version?'))return;let r=await fetch(base+'feedback',{method:'POST',headers:{'X-Review':'1'},body:JSON.stringify({approve,name:$('author').value,text:$('comment').value,time:v.currentTime})});if(!r.ok)return $('status').textContent='Check name, comment and link validity.';$('comment').value='';await load()}
+$('send').onclick=()=>post(false);$('approve').onclick=()=>post(true);load();setInterval(load,20000)
+</script>

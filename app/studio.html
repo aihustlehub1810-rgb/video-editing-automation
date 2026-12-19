@@ -1,0 +1,411 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Reel Local</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f3ee;color:#202622;font:15px/1.45 Arial,sans-serif}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#152920;color:white;padding:18px 5%;position:sticky;top:0;z-index:2}strong{font-size:20px;letter-spacing:-.8px}b.logo{background:#dbfa76;color:#142b20;padding:6px;border-radius:6px;transform:rotate(-6deg)}main{max-width:1320px;width:90%;margin:32px auto}button,a,input,select,textarea{font:inherit;border-radius:8px;padding:10px 13px;border:1px solid #d8ddd6;background:white;color:inherit;max-width:100%}button,a{cursor:pointer;text-decoration:none;font-weight:600;font-size:14px;color:#193729}button:hover,a:hover{background:#dbfa76;color:#122319}button:disabled{opacity:.5}.go{background:#dafa79;color:#182f22;border-color:transparent}.dark,.on{color:white;background:#183829;border-color:transparent}header select{color:#192e22;max-width:35vw}output{margin-left:auto;font-size:13px;color:#dbfa76;max-width:40vw;overflow-wrap:anywhere}h1{font-size:clamp(30px,4vw,54px);letter-spacing:-.055em;line-height:1.05;margin:10px 0 22px}h2{letter-spacing:-.7px;margin:0 0 16px}small,label,.tag{font-size:13px;color:#5c6c62}.tag{letter-spacing:1.6px;text-transform:uppercase;font-weight:bold;font-size:11px}nav{border-bottom:1px solid #cdd6cd;padding-bottom:16px;margin:12px 0 24px}nav button{background:transparent;border:none}.grid,.pair{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}.pair{grid-template-columns:1.35fr 1fr}article{background:white;border:1px solid #dee3da;border-radius:16px;padding:22px;min-width:0;overflow-wrap:anywhere}label{display:block;margin:12px 0;font-weight:600}label input:not([type=checkbox]),label textarea,label select{display:block;width:100%;margin-top:6px;color:#17291e;font-size:15px;font-weight:400;background:#f8f9f6}input[type=color]{height:45px}textarea{resize:vertical}video{width:100%;max-height:52vh;background:#101612;border-radius:10px;margin:12px 0}#timeline .row,.line{padding:12px 0;border-bottom:1px solid #e4e9e1}.push{margin-left:auto}.badge{background:#edf5d6;color:#345224;border-radius:30px;padding:6px 12px;font-size:12px;font-weight:bold}.num{font-size:38px;letter-spacing:-2px}.hero{background:#19382c;color:white;padding:32px;border-radius:18px;margin-bottom:22px}.hero .tag{color:#dafa79}.hero h1{margin-bottom:6px}.hero p{color:#d1dbd5}p{white-space:pre-wrap}#sheet{display:none}body.busy main,body.busy header{pointer-events:none}body.busy{cursor:wait}@media(max-width:760px){.pair{grid-template-columns:1fr}header{position:static}output{max-width:100%}}@media print{header,main{display:none}#sheet{display:block;padding:5%}body{background:white}}
+.masterPrompt{margin-bottom:20px;background:#153a2c;color:white}.masterPrompt h2{margin-bottom:6px}.masterPrompt .promptBox{background:#f7faed}.promptBox{background:#f0f4ec;color:#1a3d30;border:1px solid #d9e5d4;border-radius:10px;margin:12px 0 18px;padding:11px 14px}.promptBox summary{cursor:pointer;font-size:14px;font-weight:600}.promptBody>textarea{width:100%;margin:12px 0 6px}.promptBody small{display:block;margin:9px 0}.fieldPrompt{font-size:11px;line-height:1;padding:5px 7px;margin-left:9px;color:#325f43;background:#edf5df}.proposals{white-space:pre-wrap;overflow-wrap:anywhere}.proposal{padding:5px 0 12px;border-top:1px solid #ccdace}.proposedText{background:white;padding:10px;border-radius:6px}.proposals button{margin:6px 6px 0 0}.promptBody .row select{min-width:0;flex:1}.masterPrompt .draftBtn{background:#153a2c;color:white}
+</style>
+<header><b class=logo>R/</b><strong>Reel Local</strong><button class=dark onclick="soundOpen()">Voice Studio</button><button onclick="go('Desk')">Projects</button><select id=jobs onchange="openJob(this.value)"></select><output id=msg></output><button class=go onclick="saveNow()">Save project</button></header>
+<main><div id=top></div><nav id=nav></nav><div id=page></div></main><div id=sheet></div>
+<style>
+#sound{width:min(960px,92vw);border:0;padding:0;background:#f6f6ef;color:#162e24;border-radius:21px;max-height:92vh}
+#sound::backdrop{background:#071811bf}#sound section{padding:22px}#sound .band{background:#103c30;color:white;display:flex;align-items:center;justify-content:space-between;padding:20px 24px}
+#sound .band b{font-size:24px}#sound article{padding:19px}#sound select,#sound textarea,#sound audio,#sound input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
+#sound .cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}#sound input{accent-color:#176849}#sound h3{margin:0 0 10px}
+#sound button{margin:4px 2px}#sound .info{padding:12px;color:#315647;background:#e9efdf;border-radius:8px}#sound .wave{letter-spacing:3px;color:#ceef70;font-size:19px}
+@media(max-width:760px){#sound .cols{grid-template-columns:1fr}}
+</style>
+<dialog id="sound">
+<div class=band><div><b>Voice Studio</b>　<span class=wave>▂▅▇▃▅▁▇▅▃▂</span><div>On this PC · English & Urdu</div></div><button onclick="closeSound()">Close</button></div>
+<section>
+<div id=soundStatus class=info role=status></div>
+<div class=cols>
+<article><h3>Narration</h3>
+<label>Voice<select id=vsChoice></select></label>
+<label>Script<textarea id=vsText rows=6 dir=auto maxlength=5000 placeholder="Write a script or paste your narration"></textarea></label>
+<small>For multiple speakers start lines with [Studio] or [Fasih]. Use Urdu script with Fasih. Cloned voices speak English.</small>
+<div class=row><button onclick="voiceTag()">Insert speaker tag</button><select id=vsMood style="width:auto" onchange="delivery(this.value)"><option>Natural</option><option>Documentary</option><option>Energetic</option><option>Calm</option></select></div>
+<label>Speed <output id=speedOut></output><input type=range id=vsSpeed min=.7 max=1.35 step=.05 value=1></label>
+<label>Pitch <output id=pitchOut></output><input type=range id=vsPitch min=-5 max=5 step=.5 value=0></label>
+<label>Pause between lines <output id=pauseOut></output><input type=range id=vsPause min=0 max=2500 step=50 value=300></label>
+<button class=dark onclick="hearVoice()">Generate preview</button><audio id=vsPlayer controls></audio>
+<div id=vsFiles></div>
+<button class=go id=vsUse onclick="applyVoice()">Use in video</button></article>
+<div><article><h3>My voice library</h3>
+<label>Profile name<input id=vsName maxlength=36 placeholder="e.g. My narrator"></label>
+<button onclick="saveSound(false)">Save settings as preset</button>
+<button onclick="eraseSound()">Delete selected profile</button>
+</article><br>
+<article><h3>Clone an English voice</h3><p>Use 4–15 seconds of clear speech from one person. Only the first 15 seconds are kept.</p>
+<input id=vsSample type=file accept="audio/*">
+<button id=recBtn onclick="mic()">Record microphone</button>
+<audio controls id=refPlayer hidden></audio>
+<label><input type=checkbox id=vsPermission> I own this voice or have permission to clone it.</label>
+<button id=vsClone onclick="saveSound(true)">Create voice profile</button>
+<p><small>Recordings remain in your local VoiceLibrary folder. Deleting a profile leaves previously rendered media intact.</small></p>
+</article></div></div></section></dialog>
+
+<script>
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),say=x=>$('msg').textContent=x
+let audioBusy=false,recording=null,micBlob=null,liveURLs=[],referenceURL=''
+function noteSound(s){$('soundStatus').textContent=s}
+function fillVoices(id,selected){$(id).replaceChildren(...Object.entries(config.voices).map(([key,name])=>new Option(name,key)));if(config.voices[selected])$(id).value=selected}
+function showLevels(){$('speedOut').value=$('vsSpeed').value+'×';$('pitchOut').value=$('vsPitch').value+' st';$('pauseOut').value=$('vsPause').value+' ms'}
+function delivery(k){let [a,b,c]=({Natural:[1,0,300],Documentary:[.9,-1,650],Energetic:[1.15,1,150],Calm:[.85,-.5,700]})[k];$('vsSpeed').value=a;$('vsPitch').value=b;$('vsPause').value=c;showLevels()}
+function soundOpen(){
+ if(busy)return
+ let desk=tab==='Desk'
+ fillVoices('vsChoice',desk?$('speaker').value:p.voiceName||p.speaker)
+ $('vsText').value=desk?$('spoken').value:p.voiceText||p.script||''
+ $('vsUse').textContent=desk?'Use in master prompt':'Dub project on next render'
+ delivery('Natural')
+ $('vsSpeed').value=desk?$('rate').value:p.voiceSpeed||1
+ $('vsPitch').value=desk?$('spoken').dataset.pitch||0:p.voicePitch||0
+ $('vsPause').value=desk?300:p.voicePause??300
+ showLevels();$('vsClone').disabled=!config.cloning
+ noteSound(config.cloning?'Preview or export here. Use in video transfers your script and voice.':'Cloning model unavailable. Rerun setup to repair voice packs.')
+ $('sound').showModal()
+}
+function closeSound(){if(audioBusy)return noteSound('Wait for voice processing to finish.');if(recording?.state==='recording')recording.stop();$('sound').close()}
+function clearAudio(){for(let u of liveURLs)URL.revokeObjectURL(u);liveURLs=[];$('vsPlayer').removeAttribute('src');$('vsFiles').replaceChildren()}
+$('sound').onclose=()=>{clearAudio();reference(null);$('vsPermission').checked=false;$('vsName').value='';$('vsSample').value=''}
+$('sound').oncancel=e=>{e.preventDefault();closeSound()}
+$('sound').oninput=e=>{if(e.target.id.startsWith('vs')){showLevels();clearAudio()}}
+function soundArgs(){return {voice:$('vsChoice').value,text:$('vsText').value,name:$('vsName').value.trim(),speed:+$('vsSpeed').value,pitch:+$('vsPitch').value,pause:+$('vsPause').value}}
+function voiceTag(){let field=$('vsText'),name=config.voices[$('vsChoice').value]?.split(' · ').pop();if(!name)return;field.setRangeText((field.value&&!field.value.endsWith('\n')?'\n':'')+'['+name+'] ',field.selectionStart,field.selectionEnd,'end');clearAudio();field.focus()}
+async function soundTask(fn){if(audioBusy)return;audioBusy=true;noteSound('Processing locally…');$('sound').querySelector('.cols').inert=true;try{await fn()}catch(e){noteSound(e.message.slice(-235))}finally{audioBusy=false;$('sound').querySelector('.cols').inert=false}}
+async function voiceRequest(path,body,extra={}){
+ let r=await fetch(path,{method:'POST',headers:{'X-Studio':'1',...extra},body})
+ if(!r.ok)throw Error(await r.json());return r
+}
+function hearVoice(){soundTask(async()=>{
+ clearAudio();let q=soundArgs();if(!q.text.trim())throw Error('Enter narration first.')
+ let r=await voiceRequest('voicePreview',JSON.stringify(q)),blob=await r.blob(),url=URL.createObjectURL(blob)
+ liveURLs.push(url);$('vsPlayer').src=url;$('vsPlayer').play().catch(()=>{})
+ for(let fmt of ['wav','mp3','srt']){
+ let b=document.createElement('button');b.textContent='Save '+fmt.toUpperCase()
+ b.onclick=()=>soundTask(async()=>{let out=fmt==='wav'?blob:await (await voiceRequest('voiceConvert',blob,{'X-Format':fmt})).blob();igSave('Narration.'+fmt,out);noteSound('Export ready.')})
+ $('vsFiles').append(b)}
+ noteSound('Preview ready. The downloads use this exact take.')
+})}
+function reference(blob){if(referenceURL)URL.revokeObjectURL(referenceURL);micBlob=blob;let player=$('refPlayer');player.hidden=!blob;if(blob)player.src=referenceURL=URL.createObjectURL(blob);else player.removeAttribute('src')}
+$('vsSample').onchange=e=>reference(e.target.files[0])
+async function mic(){
+ if(recording?.state==='recording'){recording.stop();return}
+ let stream
+ try{
+ stream=await navigator.mediaDevices.getUserMedia({audio:true})
+ if(!$('sound').open){stream.getTracks().forEach(t=>t.stop());return}
+ let bits=[],rec=new MediaRecorder(stream);recording=rec
+ rec.ondataavailable=e=>bits.push(e.data)
+ rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if($('sound').open)reference(new Blob(bits,{type:rec.mimeType}));$('recBtn').textContent='Record microphone';noteSound('Sample captured. Listen before saving.')}
+ rec.start();$('recBtn').textContent='Stop recording';noteSound('Recording · stops after 15 seconds');setTimeout(()=>{if(rec.state==='recording')rec.stop()},15000)
+ }catch(e){stream?.getTracks().forEach(t=>t.stop());noteSound('Microphone unavailable. Upload an audio file instead.')}
+}
+async function refill(id){config=await api('config');fillVoices('vsChoice',id);if($('speaker')){let el=$('speaker'),v=el.value;el.length=3;for(let [k,n] of Object.entries(config.voices))el.add(new Option(n,k));el.value=config.voices[v]?v:'auto'}}
+function saveSound(clone){soundTask(async()=>{
+ let q=soundArgs(),id
+ if(!q.name)throw Error('Name the profile first.')
+ if(clone){
+ if(!micBlob||!$('vsPermission').checked||recording?.state==='recording')throw Error('Supply a finished sample and confirm permission.')
+ id=await (await voiceRequest('voiceRecord',micBlob,{'X-Name':encodeURIComponent(q.name),'X-Consent':'yes'})).json()
+ reference(null);$('vsPermission').checked=false;$('vsSample').value=''
+ }else id=await api('voiceSave',q)
+ await refill(id);delivery('Natural');clearAudio();noteSound('Profile saved. Enter text to hear it.')
+})}
+function eraseSound(){let k=$('vsChoice').value;if(!k.startsWith('user'))return noteSound('Select a saved profile.');if(confirm('Delete this saved preset or reference recording from your PC?'))soundTask(async()=>{await api('voiceDelete',{key:k});await refill('local0');clearAudio();noteSound('Profile deleted.')})}
+function applyVoice(){
+ let q=soundArgs();if(!q.voice)return noteSound('No local pack installed. Rerun setup.')
+ if(tab==='Desk'){
+ $('spoken').value=q.text;$('spoken').dataset.pitch=q.pitch;$('speaker').value=q.voice
+ let rate=$('rate');if(!Array.from(rate.options).some(x=>x.value===String(q.speed)))rate.add(new Option(q.speed+'×',q.speed));rate.value=q.speed
+ say('Voice ready · master scenes use equal time slots')
+ }else{
+ Object.assign(p,{voiceEnabled:true,voiceName:q.voice,voiceText:q.text,voiceSpeed:q.speed,voicePitch:q.pitch,voicePause:q.pause,mute:false});mark();draw();say('Voice applied. Render in Edit to hear the dub.')
+ }
+ closeSound()
+}
+
+
+const tabs=['Brief','Production','Edit','Captions','Crew','Instagram','Review','Finance','Dispatch','Publish','Tools','Setup'],stages=['Enquiry','Booked','Editing','Review','Approved','Delivered']
+let config={},channels={},projects=[],p,tab='Desk',dirty=false,busy=false
+async function api(name,data={}){let r=await fetch(name,{method:'POST',headers:{'X-Studio':'1'},body:data instanceof File?data:JSON.stringify(data)});let x=await r.json();if(!r.ok)throw Error(x);return x}
+async function task(message,fn){if(busy)return;busy=true;document.body.classList.add('busy');$('page').inert=true;say(message);try{await fn()}catch(e){say(e.message.slice(-220))}finally{busy=false;document.body.classList.remove('busy');$('page').inert=false}}
+function mark(){dirty=true;say('Unsaved changes')}
+window.onbeforeunload=e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}}
+async function persist(){if(!p)return;await api('save',p);dirty=false;menu();say('Saved locally')}
+function saveNow(){task('Saving…',async()=>{await persist();draw()})}
+function menu(){$('jobs').innerHTML='<option value="">Choose project</option>'+projects.map(j=>'<option value="'+j.id+'" '+(p===j&&tab!=='Desk'?'selected':'')+'>'+esc(j.name)+'</option>').join('')}
+function fresh(){task('Creating…',async()=>{if(dirty)await persist();p={id:crypto.randomUUID().replaceAll('-','').slice(0,20),name:'Project '+(projects.length+1),stage:'Enquiry',assets:[],cuts:[],versions:[],notes:[],accent:'#dbfa76',currency:'PKR',shapes:['vertical'],burn:true,model:'tiny',useAI:!!config.ai,tasks:[],autoRender:true,transcribe:true,platform:'instagram',filmStyle:'auto',autopilot:true,igQC:true};projects.unshift(p);tab='Brief';await persist();draw()})}
+function openJob(id){if(!id)return go('Desk');task('Opening…',async()=>{if(dirty)await persist();p=projects.find(j=>j.id===id);tab='Brief';draw();say('Ready')})}
+function go(t){if(t==='Desk'&&dirty)return task('Saving…',async()=>{await persist();tab=t;draw();if(t==='Publish')pubAction('status')});tab=t;draw();if(t==='Publish')pubAction('status')}
+function field(k,title,type='text',opts=[]){let val=esc(p[k]),prop=' data-k="'+k+'" ';return '<label>'+(type==='check'?'<input type=checkbox '+prop+(p[k]?' checked':'')+'> ':'')+title+(type==='check'?'':type==='select'?'<select '+prop+'>'+opts.map(x=>'<option '+(x===p[k]?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':typeof type==='number'?'<textarea rows='+type+prop+'>'+val+'</textarea>':'<input type='+type+prop+' value="'+val+'">')+'</label>'}
+$('page').oninput=e=>{let a=e.target,k=a.dataset.k;if(!k)return;p[k]=a.type==='checkbox'?a.checked:a.value;mark();if(k==='pubKind')draw();if(tab==='Finance')totals()}
+function card(title,s){return '<article><h2>'+title+'</h2>'+s+'</article>'}
+let igMeta={}
+const igNames={reel:'Reel script',caption:'Caption',carousel:'Carousel',story:'Stories',profile:'Profile review',plan:'Weekly planner',viral:'Viral research',audit:'Post audit',human:'Voice edit',comment:'Comment',reply:'Reply inbox',dm:'DM sequence',repurpose:'Repurpose'}
+const igTips={reel:'Describe the idea for a script. For local tools, paste a script or one hook per line.',caption:'Paste your caption for checks, or provide a brief for a new one.',carousel:'Describe a theme to draft six slides, or paste one slide per line. Edit the result before exporting.',story:'Describe today’s story, audience and desired response.',profile:'Paste profile text and tick only criteria you can verify. The score is a self-assessment.',plan:'Describe your week, content pillars, time zone and audience activity.',viral:'Import CSV or TSV with account,views,hook. Optional columns are median and followers. Use full counts.',audit:'Import CSV or TSV with account,views,hook,reach,sends. Optional columns are median and followers.',human:'Paste copy to edit. Style scores are estimates, not proof of authorship.',comment:'Paste the post and your genuine perspective.',reply:'Paste comments from your own post, one per line.',dm:'Provide conversation context, a real offer and delivery details. Drafts stay here.',repurpose:'Paste your article, script or transcript to create a content series.'}
+function igKey(){return p.igKey||'reel'}
+function igField(prefix){return prefix+'_'+igKey()}
+function igInput(text){p[igField('source')]=text;mark();draw()}
+function igChange(k){p.igKey=k;mark();draw()}
+function igRead(file){if(file)file.text().then(igInput)}
+function igSave(name,blob){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function igReport(){let s=Object.entries(igNames).filter(([k])=>p['result_'+k]).map(([k,n])=>'## '+n+'\n\n'+p['result_'+k]+'\n\n'+(p['report_'+k]||'')).join('\n\n');if(!s)return say('Create a draft first');igSave('instagram-workbook.md',new Blob([s],{type:'text/markdown'}))}
+function igApply(k){let x=p[igField('result')];if(!x)return say('Create a draft first');if(p[k]&&!confirm('Replace existing project text?'))return;p[k]=x;if(k==='copy')p.platform='instagram';mark();saveNow()}
+function igRun(mode){let k=igKey();if(p[igField('result')]&&!confirm('Replace this workflow’s current draft and checks?'))return
+task(mode==='draft'?'Writing with local Ollama…':'Checking…',async()=>{let r=await api('ig',{key:k,project:{name:p.name,brand:p.brand,goal:p.goal,scope:p.scope,igVoice:p.igVoice},mode,text:p[igField('source')]||'',checks:igMeta.rubric.filter(x=>p['rubric_'+x.id]).map(x=>x.id)});p[igField('result')]=r.text;p[igField('report')]=r.report;mark();await persist();draw();say('Saved · review the draft')})}
+function Instagram(){
+let k=igKey(),local={reel:'Time script',caption:'Check caption',profile:'Score profile',human:'Clean text',carousel:'Prepare slides',viral:'Rank posts',audit:'Audit metrics'}[k]
+let extra=k==='reel'?'<details><summary>26 hook formulas</summary>'+igMeta.hooks.map(h=>'<p>'+esc(h)+'</p>').join('')+'</details>':k==='profile'?'<details open><summary>12 profile checks</summary>'+igMeta.rubric.map(x=>field('rubric_'+x.id,esc(x.full_marks)+' · '+x.points,'check')).join('')+'</details>':''
+let menu='<div class=row style="margin-bottom:20px">'+Object.entries(igNames).map(([id,n])=>'<button data-ig="'+id+'" class="'+(id===k?'on':'')+'" onclick="igChange(this.dataset.ig)">'+n+'</button>').join('')+'</div>'
+return flight()+menu+(p.igQCReport?'<details><summary>Last production run · Instagram checks</summary><pre style="white-space:pre-wrap">'+esc(p.igQCReport)+'</pre></details>':'')+'<div class=pair>'+card(igNames[k],'<div class=tag>/ig-'+k+'</div><p>'+esc(igTips[k])+'</p><details><summary>Brand voice · shared across workflows</summary>'+field('igVoice','Audience, voice, preferred terms and words to avoid',4)+'<button onclick="igSave(\'voice.md\',new Blob([igMeta.voice]))">Voice worksheet</button></details>'+field(igField('source'),'Source or brief',7)+'<div class=row><input type=file accept=".txt,.md,.csv,.tsv,.srt" onchange="igRead(this.files[0])"><button onclick="igInput(p.script||\'\')">Script</button><button onclick="igInput(p.copy||\'\')">Copy</button><button onclick="igInput(p.subs||\'\')">Transcript</button></div><p></p><div class=row><button id=igdraft class=dark onclick="igRun(\'draft\')">Draft with Ollama</button>'+(local?'<button id=igcheck onclick="igRun(\'check\')">'+local+'</button>':'')+(k==='reel'?'<button id=igscore onclick="igRun(\'hooks\')">Score hooks</button>':'')+'</div><p></p>'+extra)+card('Draft & checks',field(igField('result'),'Editable result',9)+'<div class=row><button onclick="igApply(\'script\')">Use as script</button><button onclick="igApply(\'copy\')">Use as Instagram copy</button><button onclick="igReport()">Export workbook</button>'+(k==='carousel'?'<button class=go id=igpng onclick="igImages()">Download slides</button>':'')+'</div><pre id=igreport style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui">'+esc(p[igField('report')]||'')+'</pre><small>Checks reflect the last run. This tab only prepares drafts. English language heuristics may miss other languages.</small>')+'</div>'}
+function igImages(){task('Rendering PNG slides…',async()=>{
+let slides=(p.result_carousel||'').split('\n').map(x=>x.trim()).filter(Boolean)
+if(!slides.length||slides.length>20)throw Error('Provide 1–20 slides, one per line.')
+let images=slides.map((s,i)=>{
+let a=document.createElement('canvas');a.width=1080;a.height=1350
+let c=a.getContext('2d');c.fillStyle='#10291f';c.fillRect(0,0,a.width,a.height);c.fillStyle=p.accent||'#dbfa76';c.fillRect(78,75,92,13);c.font='bold 34px Arial';c.fillText((p.brand||p.name).slice(0,45),78,160,870)
+let lines=[],size=i?68:91
+for(;size>=34;size-=3){c.font='bold '+size+'px Arial';lines=[];let l='';for(let word of s.split(/\s+/)){let next=l?l+' '+word:word;if(l&&c.measureText(next).width>915){lines.push(l);l=word}else l=next}lines.push(l);if(lines.length*size*1.19<900&&lines.every(line=>c.measureText(line).width<=915))break}
+if(size<34)throw Error('Shorten slide '+(i+1))
+c.fillStyle='#fffdf6';lines.forEach((l,j)=>c.fillText(l,78,690+(j-(lines.length-1)/2)*size*1.19))
+c.fillStyle=p.accent||'#dbfa76';c.font='bold 32px Arial';c.fillText(String(i+1).padStart(2,'0')+'  /  '+slides.length,78,1260);c.fillRect(78,1160,924*(i+1)/slides.length,6)
+return a.toDataURL('image/png').split(',')[1]})
+let r=await fetch('igSlides',{method:'POST',headers:{'X-Studio':'1'},body:JSON.stringify({images})})
+if(r.headers.get('content-type')!=='application/zip')throw Error('Slide export failed. Try fewer slides.')
+igSave('instagram-carousel.zip',await r.blob());say('Slides exported')})}
+
+let live={jobs:[]}
+async function processProject(auto){
+ await persist();say('Processing locally · keep window open')
+ let active=true,timer=setInterval(async()=>{try{let text=await api('progress',{id:p.id});if(active)say(text)}catch{}},2000)
+ try{let result=await api(auto?'automatic':'crew',p);Object.assign(p,result);if(auto)tab='Review';draw();say(p.autoIssues?.length?'Review needed · check Instagram':'Saved · inspect outputs')}
+ finally{active=false;clearInterval(timer)}
+}
+function rerun(){if(!p.cuts.length)return say('Import clips first');if(!confirm('Create a new review version? Older review links will close.'))return;task('Preparing…',()=>processProject(true))}
+function flight(){return '<article style="margin-bottom:16px"><div class=row><strong>Instagram autopilot</strong><button class=go onclick="rerun()">Run again</button><button onclick="go(\'Publish\')">Publishing queue</button></div>'+field('autopilot','Start production after importing a batch of clips','check')+'<small>Runs Crew, prepares Instagram drafts and renders a portrait proof. Posts require separate approval. New renders close older review links.</small><p>'+esc((p.autoIssues||[]).join('\n'))+'</p></article>'}
+function styleChoice(){return '<label>Film direction<select data-k="filmStyle">'+[{slug:'auto',en:'Auto · match brief and transcript'},{slug:'none',en:'Original footage'},...config.styles].map(x=>'<option value="'+esc(x.slug)+'" '+(x.slug===(p.filmStyle||'none')?'selected':'')+'>'+esc(x.en)+'</option>').join('')+'</select></label><small>'+esc(p.selectedFilm||'99 references · 15 color treatments')+'</small>'}
+function Publish(){
+ let v=p.versions[0],images=p.pubKind==='Images',linked=!!live.account&&live.pid===p.id
+ return '<div class=pair>'+card('Instagram account',linked?'<p class=badge>@'+esc(live.username)+'</p><p><button onclick="pubAction(\'disconnect\')">Disconnect and cancel pending jobs</button></p>':'<p>Use a Facebook Page access token for a linked Instagram professional account. Windows stores it under your current user. Never share it in chat.</p><input id=pageToken type=password autocomplete=off placeholder="Page access token"><button onclick="pubAction(\'connect\')">Connect Page</button>')+
+ card('Approve a post',field('pubKind','Post type','select',['Reel','Images'])+(images?field('igURLs','Public HTTPS JPEG URLs · one per line in publishing order',5):'<p>'+esc(v&&v.approved?'Latest approval · '+v.approved:'Approve a portrait version in Review before scheduling.')+'</p>')+field('copy','Exact public caption',6)+field('pubAI','Disclose AI-generated media','check')+field('pubWhen','Local date and time · blank posts now','datetime-local')+'<small>'+esc(Intl.DateTimeFormat().resolvedOptions().timeZone)+' · Leave this app running and your PC awake. Jobs more than 15 minutes late are skipped.</small><p><button id=schedulePost class=go '+(linked?'':'disabled')+' onclick="pubAction(\'schedule\')">Approve & schedule</button></p>')+'</div><p></p>'+card('Scheduled posts','<button onclick="pubAction(\'status\')">Refresh</button> '+(live.pid===p.id?live.jobs:[]).map(j=>'<div class=line><span class=badge>'+esc(j.state)+'</span> @'+esc(j.username)+' · '+esc(j.kind)+' · '+esc(new Date(j.due*1000).toLocaleString())+'<p>'+esc(j.caption)+'</p><small>'+esc(j.reason||j.media||'')+'</small>'+(['Queued','Processing'].includes(j.state)?'<button data-id="'+esc(j.id)+'" onclick="pubAction(\'cancel\',this.dataset.id)">Cancel</button>':'')+'</div>').join(''))
+}
+function pubAction(op,id){
+ if(op==='disconnect'&&!confirm('Remove the stored Page token and cancel pending posts across projects?'))return
+ let token=$('pageToken')?.value.trim()
+ let kind=p.pubKind==='Images'?'images':'reel',vid=p.versions[0]?.id,raw=(p.igURLs||'').trim(),due=p.pubWhen?new Date(p.pubWhen).getTime()/1000:null
+ if(op==='schedule'){
+ if(kind==='reel'&&!p.versions[0]?.approved)return say('Approve the latest Reel in Review first')
+ if(p.pubWhen&&(!Number.isFinite(due)||due<=Date.now()/1000))return say('Select a future time')
+ if(!confirm('Authorize PUBLIC posting to @'+live.username+' '+(due?new Date(due*1000).toLocaleString():'NOW')+'?\n\n'+(kind==='images'?raw:'Approved vertical Reel V'+p.versions.length)+'\n\n'+(p.copy||'')+'\n\nConfirm the media, caption and permissions.'))return}
+ task('Updating Instagram queue…',async()=>{if(dirty)await persist();live=await api('publisher',{pid:p.id,account:live.account,op,id,token,kind,vid,raw,due,ai:!!p.pubAI,caption:p.copy||'',approved:op==='schedule'});live.pid=p.id;draw();say('Instagram queue updated')})
+}
+function Tools(){return '<div class=grid>'+card('VoiceStudio','<button class=go onclick="soundOpen()">Open Voice Studio</button><p>'+esc(config.voices[p.voiceName]||'Automatic')+'</p>'+field('voiceEnabled','Replace timeline sound on render','check')+field('voiceText','Narration · defaults to project script',6))+card('MiroFish',field('scenario','Audience question',3)+'<button onclick="seed()">Save simulation brief</button><p><input id=mfid placeholder="MiroFish report ID"><button onclick="pullFindings()">Load report</button></p><p><input type=file accept=".txt,.md" onchange="loadResearch(this.files[0])"></p>'+field('research','Imported findings · check before use',6)+'<small>Simulation output is hypothetical. No project is sent to MiroFish automatically.</small>')+'</div>'}
+function pullFindings(){task('Reading report…',async()=>{p.research=await api('research',{id:$('mfid').value.trim()});mark();draw();say('Imported · review before saving')})}
+function seed(){let text=[p.scenario||'How might the target audience respond to this campaign?',p.goal,p.script,p.copy].filter(Boolean).join('\n\n');igSave('simulation-brief.txt',new Blob([text],{type:'text/plain'}))}
+async function loadResearch(f){if(!f)return;p.research=(await f.text()).slice(0,6000);mark();draw()}
+
+
+function Crew(){
+let roles=config.roles.map((r,i)=>'<div class=line><b>'+String(i+1).padStart(2,'0')+' · '+esc(r)+'</b><p>'+esc((p.report||[]).find(x=>x[0]===r)?.[1]||'')+'</p></div>').join('')
+return '<div class=pair>'+card('Production run','<span class=badge>'+esc(config.ai||'Local editing mode')+'</span><p>Import footage in Edit first. Save current work before processing. The run updates the working timeline.</p>'+field('trim','Remove long quiet gaps · use for dialogue','check')+field('transcribe','Replace captions from final audio','check')+field('useAI','Run all 32 model roles','check')+field('autoOrder','Apply AI cut selections in sequence','check')+field('autoRender','Render, verify and package outputs','check')+field('igQC','Check Reel timing, first hook and caption in Instagram','check')+field('instructions','Creative instructions for all 32 roles',3)+'<p><small>All 32 roles use Ollama on this computer. They read your brief, fees, cut times and transcript excerpts. Existing creative fields are preserved.</small></p><button class=go id=runCrew onclick="runCrew()">Run production</button><p>'+esc((p.report||[]).slice(-3).map(a=>a.join(' · ')).join('\n'))+'</p>')+card('Department reports',roles)+'</div>'}
+function runCrew(){if(!confirm('Update the edit using these settings? Save a rendered version first to retain your current timeline.'))return;task('Preparing…',async()=>{await persist();say('Processing footage · keep window open');let active=true;let timer=setInterval(async()=>{try{let text=await api('progress',{id:p.id});if(active)say(text)}catch{}},2500);try{let result=await api('crew',p);Object.assign(p,result);draw();say('Saved · inspect outputs')}finally{active=false;clearInterval(timer)}})}
+function Setup(){return '<div class=grid>'+card('Local runtime','<span class=badge>Python '+esc(config.python)+'</span><p>FFmpeg handles exports. Whisper transcribes cached audio models. Editing is local. Publish uses Meta when connected.</p>')+card('Ollama · 32 roles',esc(config.model)+'<p>'+(config.ai?'Model installed locally':'Rerun the installer to prepare Ollama.')+'</p><button onclick="refreshLocal()">Check again</button>')+card('Data directory','<p>ReelAgencyLocal in your home folder contains projects, review records and the Outbox. Keep backups private.</p>')+'</div>'}
+function refreshLocal(){task('Checking…',async()=>{config=await api('config');draw();say('Updated')})}
+function Dispatch(){
+let v=p.versions[0];if(!v)return card('Dispatch','Render a version first.')
+let d=channels[v.id]||{},links=Object.entries(d.links||{}).map(([k,u])=>'<p><b>'+k+'</b> <a target=_blank rel=noreferrer href="'+esc(u)+'">Open</a> <input readonly onclick="this.select()" value="'+esc(u)+'"></p>').join('')
+return '<div class=pair>'+card('Latest version · V'+p.versions.length,'<span class=badge>'+esc(v.approved?'Approved · '+v.approved:'Awaiting approval')+'</span><p>Links work only on this computer and expire after seven days. Anyone with a client link can approve. Share privately.</p><button onclick="channel(0)">Issue links</button> <button onclick="channel(1)">Revoke</button> <button id=sync onclick="channel(2)">Sync feedback</button>'+links+'<p>'+esc(d.released?'Delivery released':'Delivery held')+'</p><button onclick="channel(3)">Release ZIP to reviewers</button><p>Sync before release. Resolve notes in Review. Latest version only.</p><button onclick="channel(6)">Enable auto-release</button> <button onclick="channel(7)">Disable</button><p>'+esc(d.auto?'Watching for portal approval and a saved zero balance.':'Automatic release off')+'</p>')+card('Local publishing queue',field('paidOnly','Require recorded payment for release and export','check')+field('platform','Destination label','select',['youtube','instagram','tiktok','linkedin','threads','x'])+field('postShape','Video format','select',v.shapes)+field('schedule','Local time · leave blank for now','datetime-local')+field('copy','Post text',4)+'<button class=dark onclick="channel(4)">Export to Outbox</button> <button onclick="channel(5)">Cancel pending</button><p>Creates local ZIPs only. Keep this app running for scheduled exports. Sync feedback to update the list.</p>'+ (d.queue||[]).map(x=>'<div class=line>'+esc(x.platform)+' · '+esc(x.done||new Date(x.due*1000).toLocaleString())+'</div>').join(''))+'</div>'}
+function channel(i){let op=['share','revoke','sync','release','queue','cancel','arm','stop'][i],v=p.versions[0]
+if(i===4&&!v.shapes.includes(p.postShape))p.postShape=v.shapes[0]
+if(i!==2&&!confirm(['Generate new local links and invalidate previous links?','Disable both links?','','Release this version to both local reviewers?','Create an export on this computer?','Cancel pending exports for this version?','Release to both local links after portal approval and a fully paid saved invoice?','Disable automatic release?'][i]))return
+task('Connecting…',async()=>{await persist();let d=await api('channel',{op,project:p});channels[v.id]=d
+for(let n of d.comments)if(!p.notes.some(x=>x.external===n.id))p.notes.push({id:v.id,external:n.id,time:n.time,text:n.role+' · '+n.text})
+if(d.approval){v.approved=d.approval;if(p.stage!=='Delivered')p.stage='Approved'}
+if(d.released)p.stage='Delivered'
+await persist();draw();say('Updated')})}
+const promptHints={
+ Project:'Make a 20-second vertical Reel for my café. Target students, use a warm tone and end with “Visit us today”.',
+ 'Client brief':'Client is Noor Studio. We need three 30-second Reels for first-time buyers.',
+ 'Schedule & identity':'Set the brand to Noor and use deep blue with a deadline of 2027-01-10.',
+ 'Creative plan':'Write a 20-second script, three shots and a caption. Keep it casual.',
+ 'Source monitor':'Suggest a tight shot sequence for a product reveal.',
+ Finishing:'Give me a two-word title, an invitation to book and portrait format.',
+ 'Sequence captions':'Translate these subtitles into Urdu and preserve the timestamps.',
+ 'Instagram input':'Turn my idea into a short brief for this Instagram workflow.',
+ 'Draft & checks':'Rewrite the draft in simple English. Keep the original offer.',
+ 'Project billing':'Prepare 3 | 5000 | Reel editing in PKR with payment due in 7 days.',
+ 'Revision log':'Ask the editor to shorten the intro by two seconds.',
+ 'Review monitor':'Draft a note asking for larger subtitles.',
+ 'Production run':'Emphasize the product in the first shot and keep the voice relaxed.',
+ 'Instagram autopilot':'Keep my script short, informal and aimed at new customers.',
+ VoiceStudio:'Write a calm 15-second voice-over. End with one question.',
+ MiroFish:'Suggest an audience research question about this offer.',
+ 'Approve a post':'Draft a short caption for the finished Reel, with one call to action.',
+ 'Local publishing queue':'Write a friendly post for this project.',
+}
+const mappedKey=k=>['source','result'].includes(k)?igField(k):k
+const promptText=(k)=>k==='note'?$('note')?.value||'':p[mappedKey(k)]??''
+const scratch=new Map()
+function addPrompts(){
+ if(!p||tab==='Desk'||!config.prompts)return
+ const {labels,scopes}=config.prompts
+ if(tab==='Brief'){
+  let box=document.createElement('article');box.className='masterPrompt';box.innerHTML='<h2>Describe your project</h2>'
+  $('page').prepend(box)
+ }
+ for(let [index,cardNode] of [...$('page').querySelectorAll('article')].entries()){
+  let heading=cardNode.querySelector('h2,strong')?.textContent||tab
+  let scope=heading==='Describe your project'?'Project':heading
+  if(tab==='Instagram'&&heading===igNames[igKey()])scope='Instagram input'
+  let keys=scopes[scope]||['answer'],help=keys[0]==='answer'
+  let id=[p.id,tab,tab==='Instagram'?igKey():'',index,scope].join('/')
+  let block=document.createElement('details');block.className='promptBox';block.dataset.scope=scope
+  let hint=promptHints[scope]||'Ask how to use this section or what to check next.'
+  block.innerHTML='<summary>'+(help?'Ask about this box':scope==='Project'?'Start from the basics':'✦  Prompt this box')+'</summary><div class="promptBody"><textarea aria-label="Prompt for '+esc(scope)+'" rows="3" placeholder="'+esc(hint)+'"></textarea><div class=row><select aria-label="Target field">'+(keys.length>1?'<option value="">All relevant fields</option>':'')+keys.map(k=>'<option value="'+k+'">'+esc(labels[k])+'</option>').join('')+'</select><button type=button class="dark draftBtn">'+(help?'Ask Ollama':'Draft with AI')+'</button></div><small>Local Ollama · Ctrl + Enter · Never enter passwords or keys</small><div class=proposals aria-live=polite></div></div>'
+  let input=block.querySelector('textarea'),select=block.querySelector('select'),preview=block.querySelector('.proposals'),btn=block.querySelector('.draftBtn')
+  if(scope==='Project'){let run=document.createElement('button');run.className='go';run.textContent='Create complete video in a new project';run.onclick=()=>makeVideo(input.value);btn.after(run)}
+  if(scope==='Project'||scratch.has(id))block.open=true
+  input.value=scratch.get(id)?.text||''
+  select.value=scratch.get(id)?.target??select.value
+  function remember(){scratch.set(id,{text:input.value,target:select.value});preview.replaceChildren()}
+  input.oninput=remember;select.onchange=remember
+  input.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();btn.click()}}
+  block.addEventListener('input',e=>e.stopPropagation())
+  btn.onclick=()=>task('Drafting locally…',async()=>{
+    if(!input.value.trim()){say('Describe what you need.');return}
+    let current=Object.fromEntries(keys.filter(k=>k!=='answer').map(k=>[k,promptText(k)]))
+    let context={name:p.name,goal:p.goal,scope:p.scope,brand:p.brand,igVoice:p.igVoice,stage:p.stage,formats:(p.shapes||[]).join(', '),date:new Date().toLocaleDateString('en-CA')}
+    if(['Instagram','Tools','Captions','Production','Publish','Dispatch'].includes(tab))context.script=p.script
+    if(tab==='Instagram')context.workflow=igNames[igKey()]
+    preview.textContent='Generating a local draft…'
+    try{
+      let r=await api('prompt',{scope,target:select.value,prompt:input.value,current,context})
+      preview.replaceChildren()
+      if(help){preview.textContent=r.values.answer;say('Answer ready');return}
+      let changes=[]
+      for(let [k,v] of Object.entries(r.values)){
+        if(!keys.includes(k)||k==='answer')continue
+        let el=document.createElement('div'),old=promptText(k),val=Array.isArray(v)?v.join(', '):v
+        el.className='proposal'
+        el.innerHTML='<label><input type=checkbox checked> '+esc(labels[k])+'</label>'+(String(old)?'<small>Current · '+esc(String(old).slice(0,180))+'</small>':'')+'<div class=proposedText>'+esc(val)+'</div>'
+        preview.append(el);changes.push([k,v,el.querySelector('input')])
+      }
+      if(r.warnings.length){let warning=document.createElement('p');warning.textContent=r.warnings.join(' ');preview.append(warning)}
+      let apply=document.createElement('button');apply.className='go applyBtn';apply.textContent='Apply selected'
+      apply.onclick=()=>{
+        let chosen=changes.filter(([k,v,tick])=>tick.checked)
+        if(!chosen.length)return say('Select a suggestion first.')
+        if(chosen.some(([k])=>JSON.stringify(current[k])!==JSON.stringify(promptText(k))))return say('A field changed. Draft again to refresh.')
+        if(chosen.some(([k])=>['fees','currency'].includes(k))&&!confirm('Apply these billing changes? Verify amounts before saving. A saved balance may affect automatic delivery.'))return
+        for(let [k,v] of chosen){
+          if(k==='note'){$('note').value=v;continue}
+          p[mappedKey(k)]=v
+          if(k==='result')p[igField('report')]='Edited draft · rerun checks before use.'
+        }
+        scratch.delete(id)
+        if(chosen[0][0]==='note'){block.open=false;preview.replaceChildren();say('Note drafted · add at playhead');return}
+        mark();draw();say('Applied · save project to keep changes')
+      }
+      let clear=document.createElement('button');clear.textContent='Discard';clear.onclick=()=>{preview.replaceChildren();say('Draft discarded')}
+      preview.append(apply,clear);say('Review the suggested changes')
+    }catch(e){preview.textContent=e.message;say('Draft unavailable')}
+  })
+  if(cardNode.firstElementChild)cardNode.firstElementChild.after(block);else cardNode.prepend(block)
+  for(let k of keys){
+    let el=cardNode.querySelector('[data-k="'+mappedKey(k)+'"]')
+    if(!el||!['TEXTAREA','INPUT'].includes(el.tagName)||el.type==='checkbox')continue
+    let shortcut=document.createElement('button');shortcut.type='button';shortcut.className='fieldPrompt';shortcut.textContent='✦ Prompt';shortcut.title='Draft '+labels[k]
+    shortcut.onclick=e=>{e.preventDefault();block.open=true;select.value=k;remember();input.focus();block.scrollIntoView({block:'center'})}
+    el.before(shortcut)
+  }
+ }
+}
+
+function draw(){
+ menu();let desk=tab==='Desk'
+ $('top').innerHTML=desk?'': '<div class=tag>'+esc(p.client||'Independent')+' / '+esc(p.stage)+'</div><h1>'+esc(p.name)+'</h1>'
+ $('nav').style.display=desk?'none':'flex'
+ $('nav').innerHTML=tabs.map(t=>'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')">'+t+'</button>').join('')
+ $('page').innerHTML=({Desk,Brief,Production,Edit,Captions,Review,Finance,Crew,Instagram,Dispatch,Publish,Tools,Setup})[tab]()
+
+ if(tab==='Edit')source()
+ if(tab==='Review'&&p.versions.length){$('page').insertAdjacentHTML('beforeend',socialPanel());reviewView()}
+ if(tab==='Finance')totals()
+ addPrompts()
+}
+function masterPanel(){return '<article class=masterPrompt style="margin-bottom:22px"><div class=tag>01 / Automatic production</div><h2>One brief to final review</h2><textarea id=idea style="width:100%;padding:16px" rows=4 maxlength=2000 placeholder="Make a warm 12 second invitation to a coffee tasting at North Studio. End with Book your seat." onkeydown="if(event.ctrlKey&&event.key===\'Enter\')makeVideo(this.value)"></textarea><p>Optional footage · clips play in selection order, cropped to portrait<input id=plates type=file multiple accept="video/*"></p><details><summary>Stock footage & local generation</summary><label>Local generation when no clips are selected<select id=flow><option value=auto>Automatic · match this PC</option><option value=wan>Wan · local video</option><option value="">Off</option><option value=image>Freefield · Z-Image Turbo stills</option><option value=video>Freefield · LTX video</option></select></label><small>Your clips take priority. Automatic uses installed models. CPU-only PCs default to graphics to avoid slow video generation.</small><label><input type=checkbox id=stock> Search Wikimedia Commons and Openverse if I have no clips</label><input id=stockQ placeholder="Optional public search phrase"><p>The search sends a short phrase from the brief online. Review stock rights and relevance. Upload your own exported video clips from Freefield, ComfyUI or Open Generative AI above.</p></details><div class=pair><label>Narrator<select id=speaker><option value=auto>Automatic · English / Urdu</option><option value=off>No voice</option><option value=system>System voice</option>'+Object.entries(config.voices||{}).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join('')+'</select><button onclick="soundOpen()">Preview & customize</button></label><label>Subtitles<select id=subMode><option value=optional>Switchable + SRT</option><option value=burn>Always visible</option><option value=off>Off</option></select></label><label>Speech speed<select id=rate><option>1.0</option><option>0.85</option><option>1.15</option></select></label><label>Music level<input id=bed type=range min=0 max=100 value=40></label></div><label>Custom narration · optional, one line per scene<textarea id=spoken rows=2 placeholder="Leave blank for AI narration"></textarea></label><p><button class=go onclick="makeVideo($(\'idea\').value)">Create complete video →</button>　Ctrl + Enter</p>Coffee photo set included · other topics use typography unless clips are selected · 8–90 seconds · nothing posts automatically</article>'}
+function makeVideo(text){
+ if(text.trim().length<3)return say('Describe your video first')
+ task('Starting the local team…',async()=>{
+  if(dirty)await persist()
+  let id=crypto.randomUUID().replaceAll('-','').slice(0,20),active=true
+  let timer=setInterval(async()=>{try{let stage=await api('progress',{id});if(active)say(stage)}catch{}},1500)
+  try{
+   let clips=[];for(let file of Array.from($('plates')?.files||[])){say('Preparing '+file.name);clips.push((await api('upload',file)).id)};p=await api('master',{id,prompt:text,clips,flow:$('flow')?.value||'',stock:!!$('stock')?.checked,stockQuery:$('stockQ')?.value||'',speaker:$('speaker')?.value||'auto',subMode:$('subMode')?.value||'optional',rate:+($('rate')?.value||1),bed:+($('bed')?.value??40),pitch:+($('spoken')?.dataset.pitch||0),spoken:$('spoken')?.value||''});projects.unshift(p);tab='Review';dirty=false;draw();say('Review the video and caption · unpublished')
+  }finally{active=false;clearInterval(timer)}
+ })
+}
+function connections(){return '<details style="margin:18px 0"><summary>Connect social accounts</summary><p>Sign in on the provider’s website. Never enter a social password here.</p><h3>YouTube · direct</h3>Choose your Google Desktop OAuth client JSON with YouTube Data API enabled.<p><input type=file id=oauthFile accept=".json"><button onclick="connectYT()">Sign in with Google</button> <button onclick="forgetSocial(\'google\')">Forget locally</button></p><p>Disconnect at the provider to revoke access or manage scheduled jobs. Direct Instagram setup is in Publish.</p></details>'}
+function connectYT(){task('Preparing Google sign-in…',async()=>{
+ let f=$('oauthFile').files[0];if(!f)throw Error('Select a Desktop client JSON first')
+ let r=await api('social',{op:'google',client:JSON.parse(await f.text())})
+ $('oauthFile').value='';$('targets').innerHTML='<a href="'+esc(r.url)+'" target=_blank rel=noreferrer>Continue on Google ↗</a> · Refresh accounts after consent.'
+ say('Continue on Google')
+})}
+function forgetSocial(provider){task('Disconnecting…',async()=>{await api('social',{op:'forget',provider});$('targets').replaceChildren();say('Local credentials removed')})}
+
+function refreshSocial(req={op:'status'}){task('Checking connections…',async()=>{
+ $('targets').replaceChildren()
+ let {accounts}=await api('social',req)
+ $('targets').innerHTML=Object.entries(accounts).map(([k,v])=>'<label class=line><input type=checkbox data-net="'+esc(k)+'" value="'+esc(v)+'"> '+esc('YouTube direct')+' · '+esc(v)+'</label>').join('')||'Connect an account above to start.'
+ say('Account check complete')
+})}
+function socialPanel(){return card('Manual publishing','<p>Download the proof above and copy your approved caption. These links open each service for manual posting.</p>'+[['TikTok','https://www.tiktok.com/upload'],['Facebook','https://www.facebook.com/'],['LinkedIn','https://www.linkedin.com/'],['Pinterest','https://www.pinterest.com/'],['Threads','https://www.threads.com/'],['X','https://x.com/'],['Bluesky','https://bsky.app/'],['Mastodon','https://mastodon.social/'],['Instagram','https://www.instagram.com/'],['YouTube','https://studio.youtube.com/']].map(([k,url])=>'<a rel=noreferrer target=_blank href="'+url+'">'+k+' ↗</a>').join('　'))+'<article style="margin-top:16px"><h2>Final caption & publishing</h2>'+field('copy','Review your public caption',4)+connections()+'<button onclick="refreshSocial()">Refresh accounts</button><div id=targets></div><p>Only selected accounts receive your video. Posts are public where permitted.</p><label><input id=aiDisclosure type=checkbox '+(p.pubAI?'checked':'')+'> Synthetic media declaration for YouTube</label><label><input id=kids type=checkbox> YouTube · made for children</label><label>Optional local posting time<input id=socialDue type=datetime-local></label><p><button class=go onclick="submitSocial()">Approve & submit selected posts</button></p><div id=receipt></div></article>'}
+function submitSocial(){
+ let v=version(),targets=Object.fromEntries([...document.querySelectorAll('[data-net]:checked')].map(x=>[x.dataset.net,x.value]))
+ if(v!==p.versions[0]||!Object.keys(targets).length)return say('Review the latest version and choose destinations')
+ let due=$('socialDue').value,copy=$('page').querySelector('[data-k=copy]').value
+ let q={op:'submit',id:p.id,vid:v.id,copy,name:p.name,targets,ai:$('aiDisclosure').checked,kids:$('kids').checked,due:due?new Date(due).toISOString():'',confirm:true}
+ if(!confirm('Approve latest portrait video for public posting '+(due||'now')+'?\n'+Object.entries(targets).map(([k,v])=>k+' · '+v).join('\n')+'\n'+p.name+'\n'+copy))return
+ task('Submitting approved posts…',async()=>{
+  if(p.notes.some(n=>n.id===v.id&&!n.done))throw Error('Resolve review notes first')
+  p.copy=copy;v.approved=v.approved||'Local reviewer · '+new Date().toLocaleString();p.stage='Approved';await persist()
+  $('receipt').textContent=await api('social',q);reviewView();say('Check submission status below')
+ })
+}
+
+function mediaReport(){let m=config.media||{};return '<details><summary>Local engine status · '+esc(m.default||'graphics')+'</summary>'+Object.entries(m).map(([k,v])=>'<p>'+esc(k)+' · '+esc(String(v)||'none')+'</p>').join('')+'</details>'}
+function Desk(){return mediaReport()+masterPanel()+'<details><summary>Earthrise · reference film with two voice tracks</summary><video controls preload=none style="width:100%" src="demo.mp4"></video><p><a href="demo.mp4" download="Earthrise.mp4">Save for multi-track playback</a> · NASA Goddard SVS / Ernie Wright · manually edited reference</p></details>'+connections()+'<div id=targets></div><div class="hero row"><div><div class=tag>Studio overview</div><h1>Production desk</h1><p>'+projects.filter(x=>x.stage!=='Delivered').length+' open projects  /  '+projects.filter(x=>x.stage==='Review').length+' in review  /  '+projects.filter(x=>x.stage==='Delivered').length+' delivered</p></div><button class="push go" onclick="fresh()">＋ New project</button></div><div class=grid>'+(projects.length?projects.map(j=>card(esc(j.name),'<span class=badge>'+esc(j.stage)+'</span><p>'+esc(j.client||'Client pending')+'<br>Due '+esc(j.due||'—')+' · '+j.versions.length+' renders</p><button onclick="openJob(\''+j.id+'\')">Open project →</button>')).join(''):card('Start your first commission','Enter the brief, build a sequence and package the approved cut.'))+'</div>'}
+function Brief(){return '<div class=pair>'+card('Client brief',field('name','Project name')+field('client','Client')+field('contact','Contact')+field('goal','Objective, audience and channel',4)+field('scope','Deliverables and revision limits',3))+card('Schedule & identity',field('stage','Stage','select',stages)+field('owner','Producer')+field('due','Deadline','date')+field('brand','On-screen brand name')+field('accent','Title and brand color','color')+'<select onchange="brand(this.value)"><option value="">Reuse identity from…</option>'+projects.filter(x=>x!==p).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select>')+'</div>'}
+function brand(id){let j=projects.find(x=>x.id===id);if(j){for(let k of ['brand','accent','client','contact'])p[k]=j[k];mark();draw()}}
+function Production(){return '<div class=pair>'+card('Creative plan',field('script','Hook, script and voice-over',7)+field('shots','Shot list and direction',6)+field('copy','Publishing copy · included in delivery',4))+card('Production checklist',['Brief confirmed','Footage and music rights cleared','Script approved','Footage ingested','Rough cut complete','Caption spelling checked','Framing and audio checked','Client approval recorded','Delivery sent'].map((x,i)=>'<label class=line><input type=checkbox '+(p.tasks[i]?'checked':'')+' onchange="p.tasks['+i+']=this.checked;mark()"> '+x+'</label>').join(''))+'</div>'}
+function getYT(){let url=$('ytUrl').value;if(!confirm('Confirm that you have permission to download and reuse this video.'))return
+task('Downloading authorized video…',async()=>{let a=await api('ytImport',{url,rights:true});p.assets.push(a);p.cuts.push({id:a.id,a:0,b:a.duration});p.stale=!!p.subs;await persist();draw();$('asset').value=a.id;source()})}
+function pickHighlight(){let id=$('asset').value;if(!id)return say('Select a clip first')
+if(!confirm('Replace the working timeline with one speech highlight? Your source clips and previous renders remain saved.'))return
+task('Transcribing and choosing a highlight…',async()=>{let cut=await api('highlight',{id});p.cuts=[cut];p.subs='';p.stale=false;p.shapes=['vertical'];await persist();draw();say('Highlight ready · run Crew to caption and render')})}
+function Edit(){return card('Shorts editor','<input id=ytUrl placeholder="Authorized YouTube URL"><button onclick="getYT()">Import video</button> <button onclick="pickHighlight()">Find highlight in selected source</button>')+flight()+styleChoice()+'<div class=pair>'+card('Source monitor','<input id=files type=file multiple accept="video/*" onchange="upload(this.files)"><p><select id=asset onchange="source()">'+p.assets.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select></p><video controls id=v></video><div class=row><button onclick="stampIn(0)">In</button><input id=a type=number step=.01 style="width:90px"><button onclick="stampIn(1)">Out</button><input id=b type=number step=.01 style="width:90px"><button class=dark onclick="cut()">Add cut</button></div><p><small>Seconds in source. Uploads append whole clips automatically.</small></p><div id=timeline></div>')+card('Finishing',field('title','Opening title')+field('cta','Closing call to action')+field('fit','Fit entire image with black bars','check')+field('mono','Black and white','check')+field('cube','Rotating wireframe cube','check')+field('mute','Mute sound','check')+'<h2>Deliverables</h2>'+field('quality','Export size','select',['Full HD','HD','4K'])+field('fps','Frames per second','select',['30','24','25','60'])+['vertical','wide','square'].map((k,i)=>'<label><input type=checkbox '+(p.shapes.includes(k)?'checked':'')+' onchange="formatPick(this,\''+k+'\')"> '+['Portrait · 9:16','Landscape · 16:9','Square · 1:1'][i]+'</label>').join('')+'<button onclick="go(\'Captions\')">Captions</button> <button id=render class=go onclick="render()">Render version</button>')+'</div>'}
+function formatPick(el,k){p.shapes=p.shapes.filter(x=>x!==k);if(el.checked)p.shapes.push(k);mark()}
+function source(){let x=p.assets.find(x=>x.id===$('asset').value);if(x){$('v').src=x.id+'.mp4';$('a').value=0;$('b').value=x.duration}timeline()}
+function stampIn(end){$(end?'b':'a').value=$('v').currentTime.toFixed(3)}
+function timeline(){$('timeline').innerHTML='<b>Sequence · '+p.cuts.reduce((n,c)=>n+c.b-c.a,0).toFixed(2)+'s</b>'+p.cuts.map((c,i)=>'<div class=row><span>'+(i+1)+'. '+esc(p.assets.find(x=>x.id===c.id).name)+'<br><small>'+c.a+' – '+c.b+'s</small></span><button class=push onclick="move('+i+',-1)">↑</button><button onclick="move('+i+',1)">↓</button><button onclick="move('+i+',0)">Remove</button></div>').join('')}
+function changed(){if(p.subs)p.stale=true;mark();timeline()}
+function move(i,d){if(d&&p.cuts[i+d])[p.cuts[i],p.cuts[i+d]]=[p.cuts[i+d],p.cuts[i]];if(!d)p.cuts.splice(i,1);changed()}
+function cut(){let id=$('asset').value,a=+$('a').value,b=+$('b').value;if(!id||!(0<=a&&a<b&&b<=p.assets.find(x=>x.id===id).duration+.01))return say('Check in and out points');p.cuts.push({id,a,b});changed()}
+function upload(files){task('Preparing clips…',async()=>{for(let file of Array.from(files)){let x=await api('upload',file);p.assets.push({...x,name:file.name});p.cuts.push({id:x.id,a:0,b:x.duration});changed();await persist()}draw();if(p.autopilot)await processProject(true)})}
+function Captions(){return '<div class=pair>'+card('Sequence captions',field('subs','Start seconds, end seconds, then text · one line per cue',13)+field('burn','Burn into picture as well as export SRT','check'))+card('Speech recognition',field('model','Whisper · base needs optional download','select',['tiny','base'])+'<button id=listen onclick="listen()">Transcribe sequence</button><p>Transcription replaces existing cues. Review text and timing before export.</p>'+(p.stale?'<button onclick="p.stale=false;mark();draw()">Confirm timing after sequence changes</button>':'')+'<p><button class=dark onclick="go(\'Edit\')">Back to edit</button></p>')+'</div>'}
+function listen(){if(p.subs&&!confirm('Replace current captions?'))return;task('Transcribing…',async()=>{let a=await api('listen',p);p.subs=a.map(x=>x.join(' ')).join('\n');p.stale=false;await persist();draw()})}
+function render(){if(p.stale&&p.subs)return go('Captions');task('Rendering all formats…',async()=>{await persist();say('Rendering and checking output…');let v=await api('render',p);p.versions.unshift(v);p.stage='Review';await persist();go('Review')})}
+function Review(){if(!p.versions.length)return card('No versions yet','Render a sequence in Edit to start review.');return (p.credits?.length?card('Stock sources',p.credits.map(c=>'<p>'+esc(c.title)+' · '+esc(c.author)+' · '+esc(c.license)+'<br>'+esc(c.source)+'</p>').join('')):'')+(p.autoIssues?.length?'<article><b>Check before approval</b><p>'+esc(p.autoIssues.join('\n'))+'</p></article>':'')+'<div class=pair>'+card('Review monitor','<select id=ver onchange="reviewView()">'+p.versions.map((v,i)=>'<option value="'+i+'">V'+(p.versions.length-i)+' · '+v.date+'</option>').join('')+'</select><div id=viewer></div>')+card('Revision log','<textarea id=note rows=4 style="width:100%" placeholder="Reviewer and change request"></textarea><p><button onclick="addNote()">Add at playhead</button></p><div id=notes></div>')+'</div>'}
+function version(){return p.versions[+$('ver').value]}
+function reviewView(){let v=version();$('viewer').innerHTML='<video controls id=preview src="'+v.id+'/'+v.shapes[0]+'.mp4"></video><div class=row>'+v.shapes.map(k=>'<button onclick="document.getElementById(\'preview\').src=\''+v.id+'/'+k+'.mp4\'">'+k+'</button>').join('')+'</div><p><button onclick="restore()">Restore edit settings</button></p>'+(v.approved?'<p class=badge>Approval recorded · '+esc(v.approved)+'</p><a id=download class=go href="'+v.id+'/delivery.zip" download="delivery.zip">Download delivery ZIP ↓</a>':'<input id=who placeholder="Approver name"> <button id=approve class=dark onclick="approve()">Record approval</button>')+'<p><a href="'+v.id+'/'+v.shapes[0]+'.mp4" download>Download first proof</a></p>'
+$('notes').innerHTML=p.notes.map((n,i)=>n.id===v.id?'<p class=line><button onclick="document.getElementById(\'preview\').currentTime='+n.time+'">'+n.time+'s</button> '+esc(n.text)+' <label><input type=checkbox '+(n.done?'checked':'')+' onchange="p.notes['+i+'].done=this.checked;mark()"> Resolved</label></p>':'').join('')}
+function addNote(){if(!$('note').value.trim())return;p.notes.unshift({id:version().id,time:+$('preview').currentTime.toFixed(2),text:$('note').value});$('note').value='';mark();reviewView()}
+function approve(){let v=version(),who=$('who').value.trim();if(!who)return say('Enter the approver name');if(p.notes.some(x=>x.id===v.id&&!x.done))return say('Resolve pending notes first');task('Saving…',async()=>{v.approved=who+' · '+new Date().toLocaleDateString();p.stage='Approved';await persist();reviewView()})}
+function restore(){if(confirm('Restore this edit, including graphics, captions and publishing copy?'))task('Restoring…',async()=>{let snap=await api('restore',version());for(let k of 'cuts title cta brand accent mono fit mute cube shapes subs stale burn copy'.split(' '))p[k]=snap[k];p.stage='Editing';await persist();go('Edit')})}
+function Finance(){return '<div class=pair>'+card('Project billing',field('agency','Studio and contact details',2)+field('doc','Document','select',['Estimate','Invoice'])+field('ref','Reference')+field('currency','Currency')+field('fees','One item per line · quantity | rate | service',5)+field('paid','Amount paid','number')+field('terms','Payment terms',3))+card('Summary','<div id=summary></div><button class=dark onclick="printBill()">Print / save PDF</button>')+'</div>'}
+function totals(){let sum=0,rows='',bad=false;for(let line of (p.fees||'').split('\n').filter(x=>x.trim())){let [q,r,s]=line.split('|');if(!s||!(+q>0&&+r>=0&&Number.isFinite(q*r))){bad=true;continue}let val=Math.round(q*r*100)/100;sum+=val;rows+='<div class="row line">'+esc(s)+' · '+esc(q)+' × '+esc(r)+'<b class=push>'+val.toFixed(2)+'</b></div>'}
+$('summary').innerHTML=bad?'Use quantity | rate | service on each line.':rows+'<p>Total '+sum.toFixed(2)+' · Paid '+Number(p.paid||0).toFixed(2)+'</p><small>Balance</small><div class=num>'+esc(p.currency)+' '+(sum-Number(p.paid||0)).toFixed(2)+'</div>';return !bad}
+function printBill(){if(!totals())return;$('sheet').innerHTML='<h1>'+esc(p.doc||'Estimate')+' '+esc(p.ref)+'</h1><p>'+esc(p.agency)+'</p><p>'+new Date().toLocaleDateString()+'</p><h2>'+esc(p.client)+'</h2><p>'+esc(p.contact)+'\n'+esc(p.name)+'</p>'+$('summary').innerHTML+'<p>'+esc(p.terms)+'</p>';window.print()}
+task('Loading…',async()=>{config=await api('config');igMeta=await api('igCatalog');projects=await api('list');draw();say('Local workspace')})
+</script></html>

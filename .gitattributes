@@ -1,0 +1,6 @@
+* -text
+*.md text eol=lf
+*.yml text eol=lf
+*.sh text eol=lf
+*.mp4 binary
+*.png binary
